@@ -6,9 +6,6 @@
 (function () {
   if (window.__ttmodLoaded) return;
   window.__ttmodLoaded = true;
-  // Ghim phiên bản TizenTube: muốn lên bản mới thì sửa số này trên GitHub
-  var TT_VERSION = '1.15.2';
-  var ORIGINAL = 'https://cdn.jsdelivr.net/npm/@foxreis/tizentube@' + TT_VERSION + '/dist/userScript.js';
   var FUTURE = function () { return Date.now() + 7 * 24 * 3600 * 1000; };
 
   function log(m) { try { console.log('[ttmod] ' + m); } catch (e) {} }
@@ -80,9 +77,5 @@
     }
   }, 700);
 
-  // ---- 3. Tải TizenTube gốc ----
-  var s = document.createElement('script');
-  s.src = ORIGINAL;
-  s.async = false;
-  (document.head || document.documentElement).appendChild(s);
+  // ---- 3. TizenTube gốc được gắn liền ngay sau đoạn này (cùng một file) ----
 })();
