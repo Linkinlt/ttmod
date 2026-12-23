@@ -1,3 +1,4 @@
+window.__ttmodVariant='mb';
 /* TizenTube mod (TB) – chạy trước TizenTube gốc.
  * 1) Tắt kiểm tra cập nhật, tắt bớt tính năng nặng (lần đầu).
  * 2) Bỏ màn "Ai đang xem?" (tự chọn tài khoản đầu tiên).
@@ -6,7 +7,9 @@
 (function () {
   if (window.__ttmodLoaded) return;
   window.__ttmodLoaded = true;
-  var ORIGINAL = 'https://cdn.jsdelivr.net/npm/@foxreis/tizentube/dist/userScript.js?v=' + Date.now();
+  // Ghim phiên bản TizenTube: muốn lên bản mới thì sửa số này trên GitHub
+  var TT_VERSION = '1.15.2';
+  var ORIGINAL = 'https://cdn.jsdelivr.net/npm/@foxreis/tizentube@' + TT_VERSION + '/dist/userScript.js';
   var FUTURE = function () { return Date.now() + 7 * 24 * 3600 * 1000; };
 
   function log(m) { try { console.log('[ttmod] ' + m); } catch (e) {} }
@@ -60,12 +63,10 @@
   var WORDS = /Ai đang xem|Who's watching|Who’s watching|Thêm tài khoản|Add account|Xem ở chế độ khách|Watch as guest/i;
   function key(code, name) {
     ['keydown', 'keyup'].forEach(function (type) {
-      var ev = new KeyboardEvent(type, { key: name, code: name, bubbles: true, cancelable: true });
-      try {
-        Object.defineProperty(ev, 'keyCode', { get: function () { return code; } });
-        Object.defineProperty(ev, 'which', { get: function () { return code; } });
-      } catch (e) {}
-      (document.activeElement || document.body || document).dispatchEvent(ev);
+      var ev = document.createEvent('Event');
+      ev.initEvent(type, true, true);
+      ev.keyCode = code; ev.which = code; ev.key = name;
+      document.dispatchEvent(ev);
     });
   }
   window.__ttmodKey = key;
