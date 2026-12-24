@@ -106,7 +106,7 @@ window.__ttmodVariant='mb';
     var age = Date.now() - wantAt;
     if (age > 30000 || reopened >= 2) { wantVid = ''; return; }
     if (location.href.indexOf(wantVid) >= 0) { wantVid = ''; return; } // đã vào đúng video
-    if (age < 6000) return;                                        // cho YouTube tự mở trước
+    if (age < 3000) return;                                        // cho YouTube tự mở trước
     var txt = document.body ? (document.body.innerText || '') : '';
     if (WORDS.test(txt)) return;                                   // còn đang ở màn "Ai đang xem?"
     reopened++;
