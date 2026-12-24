@@ -77,5 +77,41 @@
     }
   }, 700);
 
+  // ---- 2c. Mở từ app khác với một video (Trợ lý TB, launcher…) lúc YouTube mới khởi động ----
+  // Lúc khởi động YouTube hay làm rơi video được gửi sang (nhất là sau màn "Ai đang xem?") và chỉ mở trang chủ.
+  // Nhớ video đó, chừng 30 giây đầu nếu vẫn chưa vào video thì tự mở lại một lần.
+  function vidOf(u) {
+    if (!u) return '';
+    var m = /[?&#]v=([\w-]{11})/.exec(u) || /youtu\.be\/([\w-]{11})/.exec(u) || /\/(?:shorts|embed|live)\/([\w-]{11})/.exec(u);
+    return m ? m[1] : '';
+  }
+  var wantVid = '', wantAt = 0, reopened = 0;
+  function want(u, why) {
+    var id = vidOf(u);
+    if (!id) return;
+    wantVid = id; wantAt = Date.now(); reopened = 0;
+    log('Video được gửi sang (' + why + '): ' + id);
+  }
+  try {
+    var rt = window.h5vcc && window.h5vcc.runtime;
+    if (rt) {
+      want(rt.initialDeepLink, 'lúc mở app');
+      if (rt.onDeepLink && rt.onDeepLink.addListener) rt.onDeepLink.addListener(function (u) { want(u, 'khi đang chạy'); });
+    }
+    want(location.href, 'địa chỉ');
+  } catch (e) { log('deeplink ' + e); }
+  var deepTimer = setInterval(function () {
+    if (!wantVid) return;
+    var age = Date.now() - wantAt;
+    if (age > 30000 || reopened >= 2) { wantVid = ''; return; }
+    if (location.href.indexOf(wantVid) >= 0) { wantVid = ''; return; } // đã vào đúng video
+    if (age < 6000) return;                                        // cho YouTube tự mở trước
+    var txt = document.body ? (document.body.innerText || '') : '';
+    if (WORDS.test(txt)) return;                                   // còn đang ở màn "Ai đang xem?"
+    reopened++;
+    log('YouTube chưa mở video → tự mở lại ' + wantVid);
+    location.hash = '#/watch?v=' + wantVid;
+  }, 1000);
+
   // ---- 3. TizenTube gốc được gắn liền ngay sau đoạn này (cùng một file) ----
 })();
